@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang='es'>
+ 
+<head>
+  <meta charset='UTF-8'>   <!-- Para que los acentos se vean bien -->
+  <title>Control del Robot</title>
+  <style>
+    /* === ESTILOS (CSS) — aquí en el paso 2 === */
+  </style>
+</head>
+ 
+<body>
+ 
+  <!-- TÍTULO PRINCIPAL -->
+  <h1>Panel de Control — Reto Visión #1</h1>
+ 
+  <!-- TARJETA DEL SENSOR -->
+  <div class='tarjeta'>                        <!-- div = una caja, como un contenedor -->
+    <h2>Estado del Sensor</h2>
+    <p>El sensor está:
+      <span id='estado-sensor'>Esperando...</span>  <!-- span = texto que vamos a cambiar desde JS -->
+    </p>
+  </div>
+ 
+  <!-- TARJETA DEL LED -->
+  <div class='tarjeta'>
+    <h2>Control del LED</h2>
+    <button id='btn-encender'>Encender LED</button>  <!-- botón para encender -->
+    <button id='btn-apagar'>Apagar LED</button>      <!-- botón para apagar -->
+  </div>
+ 
+  <!-- ESTADO DE CONEXIÓN (para saber si rosbridge está conectado) -->
+  <div class='tarjeta'>
+    <p>Conexión con Jetson:
+      <span id='estado-conexion'>Desconectado</span>
+    </p>
+  </div>
+ 
+  <script>
+    /* === JAVASCRIPT — aquí en el paso 3 === */
+  </script>
+ 
+</body>
+</html>
+
