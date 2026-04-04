@@ -5,7 +5,69 @@
   <meta charset='UTF-8'>   <!-- Para que los acentos se vean bien -->
   <title>Control del Robot</title>
   <style>
-    /* === ESTILOS (CSS) — aquí en el paso 2 === */
+    /* Estilo general de toda la página */
+body {
+  font-family: Arial, sans-serif;   /* tipo de letra */
+  background-color: #f0f4f8;        /* color de fondo gris claro */
+  padding: 30px;                    /* espacio interior alrededor del contenido */
+  color: #1a3c5e;                   /* color del texto: azul oscuro */
+}
+ 
+/* El título principal */
+h1 {
+  text-align: center;               /* centrado */
+  color: #1a3c5e;
+}
+ 
+/* Las tarjetas (los div con class='tarjeta') */
+.tarjeta {
+  background-color: white;          /* fondo blanco */
+  border-radius: 10px;              /* bordes redondeados */
+  padding: 20px;                    /* espacio interior */
+  margin: 15px auto;               /* margen exterior, auto = centrado horizontal */
+  max-width: 500px;                 /* ancho máximo */
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);  /* sombra suave */
+}
+ 
+/* Los botones */
+button {
+  padding: 10px 25px;              /* tamaño interno */
+  margin: 5px;                     /* espacio entre botones */
+  border: none;                    /* sin borde */
+  border-radius: 6px;             /* bordes redondeados */
+  font-size: 16px;                /* tamaño del texto */
+  cursor: pointer;                /* el cursor cambia a manita al pasar encima */
+}
+ 
+/* Botón de encender — verde */
+#btn-encender {
+  background-color: #27ae60;
+  color: white;
+}
+ 
+/* Botón de apagar — rojo */
+#btn-apagar {
+  background-color: #e74c3c;
+  color: white;
+}
+ 
+/* El texto que muestra el estado del sensor */
+#estado-sensor {
+  font-weight: bold;
+  font-size: 18px;
+}
+ 
+/* Clases para cambiar el color del sensor desde JavaScript */
+.activo   { color: #27ae60; }      /* verde cuando está activo */
+.inactivo { color: #e74c3c; }      /* rojo cuando está inactivo */
+ 
+/* El estado de conexión */
+#estado-conexion {
+  font-weight: bold;
+  color: #e74c3c;                  /* empieza en rojo (desconectado) */
+}
+.conectado { color: #27ae60 !important; }  /* verde cuando se conecta */
+
   </style>
 </head>
  
