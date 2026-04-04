@@ -1,0 +1,14 @@
+/* Estilos básicos - Go Live Server */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 20px;
+    line-height: 1.6;
+    background-color: #94004a;
+}
+
+h1 {
+    color: #ff0090;
+    border-bottom: 2px solid #ff8bc9;
+    padding-bottom: 10px;
+}
