@@ -98,8 +98,99 @@ button {
     </p>
   </div>
  
+  <script src='https://cdn.jsdelivr.net/npm/roslib@1/build/roslib.min.js'></script>
   <script>
-    /* === JAVASCRIPT — aquí en el paso 3 === */
+// ─────────────────────────────────────────────────────────────────
+// PASO 1: Conectarse a la Jetson a través de rosbridge
+// ─────────────────────────────────────────────────────────────────
+ 
+// ROSLIB.Ros es el objeto que representa la conexión con ROS2
+// Cambien la IP por la dirección real de la Jetson en su red
+var ros = new ROSLIB.Ros({
+  url: 'ws://192.168.1.100:9090'   // <-- cambiar esta IP
+});
+ 
+// Este código se ejecuta automáticamente cuando la conexión es exitosa
+ros.on('connection', function() {
+  console.log('Conectado a la Jetson');
+ 
+  // Cambiamos el texto en pantalla a 'Conectado'
+  var spanConexion = document.getElementById('estado-conexion');
+  spanConexion.textContent = 'Conectado ✅';
+  spanConexion.classList.add('conectado');       // le agrega color verde
+});
+ 
+// Este código se ejecuta si la conexión falla
+ros.on('error', function(error) {
+  console.log('Error de conexión:', error);
+  var spanConexion = document.getElementById('estado-conexion');
+  spanConexion.textContent = 'Error de conexión ❌';
+});
+ 
+// Este código se ejecuta si la conexión se cierra
+ros.on('close', function() {
+  var spanConexion = document.getElementById('estado-conexion');
+  spanConexion.textContent = 'Desconectado ❌';
+  spanConexion.classList.remove('conectado');
+});
+ 
+ 
+// ─────────────────────────────────────────────────────────────────
+// PASO 2: Suscribirse al topic del sensor (Lazo A — Entrada)
+// ─────────────────────────────────────────────────────────────────
+ 
+// Creamos un objeto que representa el topic de ROS2 del sensor
+// name: debe coincidir exactamente con el topic que publica la Jetson
+// messageType: el tipo de dato — Bool significa verdadero/falso
+var topicSensor = new ROSLIB.Topic({
+  ros: ros,
+  name: '/sensor_status',          // <-- confirmar con sus compañeros
+  messageType: 'std_msgs/Bool'
+});
+ 
+// .subscribe() define qué hacer cada vez que llega un mensaje nuevo
+// 'mensaje' contiene el dato que mandó la STM32
+topicSensor.subscribe(function(mensaje) {
+  var spanSensor = document.getElementById('estado-sensor');
+ 
+  if (mensaje.data === true) {
+    // El sensor está activo
+    spanSensor.textContent = 'ACTIVO 🟢';
+    spanSensor.className = 'activo';      // aplica color verde del CSS
+  } else {
+    // El sensor está inactivo
+    spanSensor.textContent = 'INACTIVO 🔴';
+    spanSensor.className = 'inactivo';    // aplica color rojo del CSS
+  }
+});
+ 
+ 
+// ─────────────────────────────────────────────────────────────────
+// PASO 3: Crear el topic del LED para publicar mensajes (Lazo B — Salida)
+// ─────────────────────────────────────────────────────────────────
+ 
+// Este topic no recibe mensajes, los ENVÍA
+var topicLED = new ROSLIB.Topic({
+  ros: ros,
+  name: '/activate_led',           // <-- confirmar con sus compañeros
+  messageType: 'std_msgs/Bool'
+});
+ 
+// Función que se llama cuando el usuario hace clic en 'Encender LED'
+document.getElementById('btn-encender').onclick = function() {
+  // Creamos el mensaje: data = true significa 'encender'
+  var mensaje = new ROSLIB.Message({ data: true });
+  topicLED.publish(mensaje);       // lo enviamos a ROS2
+  console.log('Enviado: encender LED');
+};
+ 
+// Función que se llama cuando el usuario hace clic en 'Apagar LED'
+document.getElementById('btn-apagar').onclick = function() {
+  // Creamos el mensaje: data = false significa 'apagar'
+  var mensaje = new ROSLIB.Message({ data: false });
+  topicLED.publish(mensaje);       // lo enviamos a ROS2
+  console.log('Enviado: apagar LED');
+};
   </script>
  
 </body>
