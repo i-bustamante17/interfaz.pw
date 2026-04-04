@@ -1,198 +1,41 @@
 <!DOCTYPE html>
 <html lang='es'>
- 
-<head>
-  <meta charset='UTF-8'>   <!-- Para que los acentos se vean bien -->
-  <title>Control del Robot</title>
-  <style>
-    /* Estilo general de toda la página */
-body {
-  font-family: Arial, sans-serif;   /* tipo de letra */
-  background-color: #f0f4f8;        /* color de fondo gris claro */
-  padding: 30px;                    /* espacio interior alrededor del contenido */
-  color: #1a3c5e;                   /* color del texto: azul oscuro */
-}
- 
-/* El título principal */
-h1 {
-  text-align: center;               /* centrado */
-  color: #1a3c5e;
-}
- 
-/* Las tarjetas (los div con class='tarjeta') */
-.tarjeta {
-  background-color: white;          /* fondo blanco */
-  border-radius: 10px;              /* bordes redondeados */
-  padding: 20px;                    /* espacio interior */
-  margin: 15px auto;               /* margen exterior, auto = centrado horizontal */
-  max-width: 500px;                 /* ancho máximo */
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);  /* sombra suave */
-}
- 
-/* Los botones */
-button {
-  padding: 10px 25px;              /* tamaño interno */
-  margin: 5px;                     /* espacio entre botones */
-  border: none;                    /* sin borde */
-  border-radius: 6px;             /* bordes redondeados */
-  font-size: 16px;                /* tamaño del texto */
-  cursor: pointer;                /* el cursor cambia a manita al pasar encima */
-}
- 
-/* Botón de encender — verde */
-#btn-encender {
-  background-color: #27ae60;
-  color: white;
-}
- 
-/* Botón de apagar — rojo */
-#btn-apagar {
-  background-color: #e74c3c;
-  color: white;
-}
- 
-/* El texto que muestra el estado del sensor */
-#estado-sensor {
-  font-weight: bold;
-  font-size: 18px;
-}
- 
-/* Clases para cambiar el color del sensor desde JavaScript */
-.activo   { color: #27ae60; }      /* verde cuando está activo */
-.inactivo { color: #e74c3c; }      /* rojo cuando está inactivo */
- 
-/* El estado de conexión */
-#estado-conexion {
-  font-weight: bold;
-  color: #e74c3c;                  /* empieza en rojo (desconectado) */
-}
-.conectado { color: #27ae60 !important; }  /* verde cuando se conecta */
 
-  </style>
+<head>
+  <meta charset='UTF-8'>
+  <title>Control del Robot</title>
+  <link rel='stylesheet' href='style/styles.css'>  <!-- conecta el CSS -->
 </head>
- 
+
 <body>
- 
+
   <!-- TÍTULO PRINCIPAL -->
   <h1>Panel de Control — Reto Visión #1</h1>
- 
+
   <!-- TARJETA DEL SENSOR -->
-  <div class='tarjeta'>                        <!-- div = una caja, como un contenedor -->
+  <div class='tarjeta'>
     <h2>Estado del Sensor</h2>
     <p>El sensor está:
-      <span id='estado-sensor'>Esperando...</span>  <!-- span = texto que vamos a cambiar desde JS -->
+      <span id='estado-sensor'>Esperando...</span>
     </p>
   </div>
- 
+
   <!-- TARJETA DEL LED -->
   <div class='tarjeta'>
     <h2>Control del LED</h2>
-    <button id='btn-encender'>Encender LED</button>  <!-- botón para encender -->
-    <button id='btn-apagar'>Apagar LED</button>      <!-- botón para apagar -->
+    <button id='btn-encender'>Encender LED</button>
+    <button id='btn-apagar'>Apagar LED</button>
   </div>
- 
-  <!-- ESTADO DE CONEXIÓN (para saber si rosbridge está conectado) -->
+
+  <!-- ESTADO DE CONEXIÓN -->
   <div class='tarjeta'>
     <p>Conexión con Jetson:
       <span id='estado-conexion'>Desconectado</span>
     </p>
   </div>
- 
+
   <script src='https://cdn.jsdelivr.net/npm/roslib@1/build/roslib.min.js'></script>
-  <script>
-// ─────────────────────────────────────────────────────────────────
-// PASO 1: Conectarse a la Jetson a través de rosbridge
-// ─────────────────────────────────────────────────────────────────
- 
-// ROSLIB.Ros es el objeto que representa la conexión con ROS2
-// Cambien la IP por la dirección real de la Jetson en su red
-var ros = new ROSLIB.Ros({
-  url: 'ws://192.168.1.100:9090'   // <-- cambiar esta IP
-});
- 
-// Este código se ejecuta automáticamente cuando la conexión es exitosa
-ros.on('connection', function() {
-  console.log('Conectado a la Jetson');
- 
-  // Cambiamos el texto en pantalla a 'Conectado'
-  var spanConexion = document.getElementById('estado-conexion');
-  spanConexion.textContent = 'Conectado ✅';
-  spanConexion.classList.add('conectado');       // le agrega color verde
-});
- 
-// Este código se ejecuta si la conexión falla
-ros.on('error', function(error) {
-  console.log('Error de conexión:', error);
-  var spanConexion = document.getElementById('estado-conexion');
-  spanConexion.textContent = 'Error de conexión ❌';
-});
- 
-// Este código se ejecuta si la conexión se cierra
-ros.on('close', function() {
-  var spanConexion = document.getElementById('estado-conexion');
-  spanConexion.textContent = 'Desconectado ❌';
-  spanConexion.classList.remove('conectado');
-});
- 
- 
-// ─────────────────────────────────────────────────────────────────
-// PASO 2: Suscribirse al topic del sensor (Lazo A — Entrada)
-// ─────────────────────────────────────────────────────────────────
- 
-// Creamos un objeto que representa el topic de ROS2 del sensor
-// name: debe coincidir exactamente con el topic que publica la Jetson
-// messageType: el tipo de dato — Bool significa verdadero/falso
-var topicSensor = new ROSLIB.Topic({
-  ros: ros,
-  name: '/sensor_status',          // <-- confirmar con sus compañeros
-  messageType: 'std_msgs/Bool'
-});
- 
-// .subscribe() define qué hacer cada vez que llega un mensaje nuevo
-// 'mensaje' contiene el dato que mandó la STM32
-topicSensor.subscribe(function(mensaje) {
-  var spanSensor = document.getElementById('estado-sensor');
- 
-  if (mensaje.data === true) {
-    // El sensor está activo
-    spanSensor.textContent = 'ACTIVO 🟢';
-    spanSensor.className = 'activo';      // aplica color verde del CSS
-  } else {
-    // El sensor está inactivo
-    spanSensor.textContent = 'INACTIVO 🔴';
-    spanSensor.className = 'inactivo';    // aplica color rojo del CSS
-  }
-});
- 
- 
-// ─────────────────────────────────────────────────────────────────
-// PASO 3: Crear el topic del LED para publicar mensajes (Lazo B — Salida)
-// ─────────────────────────────────────────────────────────────────
- 
-// Este topic no recibe mensajes, los ENVÍA
-var topicLED = new ROSLIB.Topic({
-  ros: ros,
-  name: '/activate_led',           // <-- confirmar con sus compañeros
-  messageType: 'std_msgs/Bool'
-});
- 
-// Función que se llama cuando el usuario hace clic en 'Encender LED'
-document.getElementById('btn-encender').onclick = function() {
-  // Creamos el mensaje: data = true significa 'encender'
-  var mensaje = new ROSLIB.Message({ data: true });
-  topicLED.publish(mensaje);       // lo enviamos a ROS2
-  console.log('Enviado: encender LED');
-};
- 
-// Función que se llama cuando el usuario hace clic en 'Apagar LED'
-document.getElementById('btn-apagar').onclick = function() {
-  // Creamos el mensaje: data = false significa 'apagar'
-  var mensaje = new ROSLIB.Message({ data: false });
-  topicLED.publish(mensaje);       // lo enviamos a ROS2
-  console.log('Enviado: apagar LED');
-};
-  </script>
- 
+  <script src='js/main.js'></script>  <!-- conecta el JavaScript -->
+
 </body>
 </html>
-
