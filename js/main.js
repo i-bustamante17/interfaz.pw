@@ -3,7 +3,7 @@
 // ─────────────────────────────────────────────────────────────────
 
 var ros = new ROSLIB.Ros({
-  url: 'ws://192.168.1.100:9090'   // <-- cambiar esta IP
+  url: 'ws://localhost:9090'   // <-- cambiar esta IP
 });
 
 ros.on('connection', function() {
